@@ -1,6 +1,12 @@
 # WAHA - Déploiement sur Render
 
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/mbongo-dev/waha-render)
+[![GitHub](https://img.shields.io/badge/GitHub-mbongo--dev%2Fwaha--render-blue?logo=github)](https://github.com/mbongo-dev/waha-render)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](./LICENSE)
+
 WAHA (WhatsApp HTTP API) est une API REST pour WhatsApp avec support multi-sessions.
+
+**🌟 Configuration optimisée** : Render + PostgreSQL Cloudflare (Neon/Hyperdrive)
 
 ## 🚀 Déploiement rapide sur Render
 

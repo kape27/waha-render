@@ -22,7 +22,11 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/votre-username/waha-render.git"
+    "url": "https://github.com/mbongo-dev/waha-render.git"
+  },
+  "homepage": "https://github.com/mbongo-dev/waha-render#readme",
+  "bugs": {
+    "url": "https://github.com/mbongo-dev/waha-render/issues"
   },
   "devDependencies": {
     "pg": "^8.11.3"
