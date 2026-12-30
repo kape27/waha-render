@@ -2,7 +2,7 @@
 
 ## 📦 Projet déployé sur GitHub
 
-**Repository** : https://github.com/mbongo-dev/waha-render
+**Repository** : https://github.com/kape27/waha-render
 
 ## 🎯 Déployer sur Render en 3 étapes
 
@@ -20,7 +20,7 @@
 
 **Option A : Avec le bouton (plus simple)**
 
-[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/mbongo-dev/waha-render)
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/kape27/waha-render)
 
 1. Cliquez sur le bouton ci-dessus
 2. Connectez votre compte Render
@@ -33,7 +33,7 @@
 
 1. Sur [render.com](https://render.com)
 2. **New +** → **Blueprint**
-3. Connectez le repository : `https://github.com/mbongo-dev/waha-render`
+3. Connectez le repository : `https://github.com/kape27/waha-render`
 4. Render détecte automatiquement `render.yaml`
 5. Configurez `WAHA_SESSION_STORE_URL` avec votre URL Neon
 6. **Apply**
@@ -142,7 +142,7 @@ Mettez à jour la variable dans Render avec l'URL Hyperdrive.
 
 ```bash
 # Cloner le repository
-git clone https://github.com/mbongo-dev/waha-render.git
+git clone https://github.com/kape27/waha-render.git
 cd waha-render
 
 # Copier les variables d'environnement
@@ -159,7 +159,7 @@ open http://localhost:3000/dashboard
 ## 🆘 Besoin d'aide ?
 
 - **Documentation WAHA** : https://waha.devlike.pro/
-- **Issues GitHub** : https://github.com/mbongo-dev/waha-render/issues
+- **Issues GitHub** : https://github.com/kape27/waha-render/issues
 - **WAHA GitHub** : https://github.com/devlikeapro/waha
 
 ## ⭐ Fonctionnalités
