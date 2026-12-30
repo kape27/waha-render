@@ -315,27 +315,25 @@ Avant de créer le service, vérifiez :
 
 ---
 
-## 💡 Variables d'environnement - Copier/Coller
+## 💡 Variables d'environnement - Fichier unique
 
-Pour faciliter, voici toutes les variables à copier :
+Toutes les variables sont dans **[.env.render](./.env.render)**
 
-```
-PORT=10000
-WAHA_SESSION_STORE=POSTGRES
-WAHA_SESSION_STORE_URL=postgresql://neondb_owner:npg_btoYVpPLK0M7@ep-summer-cloud-bhwqs1z1-pooler.c-10.eu-central-1.aws.neon.tech/neondb?channel_binding=require&sslmode=require
-WAHA_API_KEY=GenerezUneCleForteIci32Cars123
-WHATSAPP_DEFAULT_ENGINE=NOWEB
-WAHA_DASHBOARD_ENABLED=true
-WAHA_SWAGGER_ENABLED=true
-WAHA_SWAGGER_USERNAME=admin
-WAHA_SWAGGER_PASSWORD=VotreMotDePasse123
-WAHA_LOG_LEVEL=info
-WAHA_FILES_FOLDER=/app/files
-```
+**Ce fichier contient** :
+- ✅ Toutes les 14 variables nécessaires
+- ✅ DATABASE_URL Neon (déjà remplie)
+- ✅ Commentaires détaillés
+- ✅ Instructions de configuration
+- ✅ Indication des secrets
 
-**⚠️ Remplacez** :
-- `GenerezUneCleForteIci32Cars123` par une vraie clé API
-- `VotreMotDePasse123` par un vrai mot de passe
+**À changer** :
+- `WAHA_API_KEY` : Générez une clé forte
+- `WAHA_SWAGGER_PASSWORD` : Mettez un mot de passe
+
+**À marquer "Secret"** (3 variables) :
+- `WAHA_SESSION_STORE_URL`
+- `WAHA_API_KEY`
+- `WAHA_SWAGGER_PASSWORD`
 
 ---
 

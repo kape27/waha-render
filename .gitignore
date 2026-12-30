@@ -29,6 +29,9 @@ sessions/
 .env.local
 neon.ts
 node_modules/
+
+# Render (ne pas commiter les secrets)
+.env.render
 node_modules/
 package-lock.json
 yarn.lock
