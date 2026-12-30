@@ -1,18 +1,47 @@
-# WAHA - Déploiement sur Render
+# WAHA - WhatsApp HTTP API
 
-[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/kape27/waha-render)
-[![GitHub](https://img.shields.io/badge/GitHub-kape27%2Fwaha--render-blue?logo=github)](https://github.com/kape27/waha-render)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](./LICENSE)
+API REST pour WhatsApp avec support multi-sessions.
 
-WAHA (WhatsApp HTTP API) est une API REST pour WhatsApp avec support multi-sessions.
+## 🚀 Déploiement sur Render
 
-**🌟 Configuration optimisée** : Render + PostgreSQL Neon
+### 1. Configuration
 
-## 🚨 DÉPLOIEMENT : LISEZ CECI D'ABORD !
+**Repository** : https://github.com/kape27/waha-render
 
-**👉 [START_HERE.md](./START_HERE.md) - Guide de déploiement manuel (FONCTIONNE ✅)**
+**Stack** :
+- Docker (image officielle WAHA)
+- PostgreSQL Neon (base de données)
+- Render (hébergement)
 
-Le Blueprint render.yaml a des problèmes. Utilisez la **configuration manuelle** à la place.
+### 2. Déploiement manuel
+
+1. **Render.com** → **New +** → **Web Service**
+2. Connectez le repository GitHub
+3. **Runtime** : Docker
+4. **Plan** : Standard (minimum)
+
+### 3. Variables d'environnement
+
+Copiez les variables de `render.env` dans Render Environment.
+
+**⚠️ Marquez comme "Secret"** :
+- `WAHA_SESSION_STORE_URL`
+- `WAHA_API_KEY`
+- `WAHA_SWAGGER_PASSWORD`
+
+### 4. Configuration avancée
+
+- **Health Check Path** : `/health`
+- **Initial Delay** : 90 secondes
+
+## 📚 Documentation
+
+- [Documentation WAHA](https://waha.devlike.pro/)
+- [GitHub WAHA](https://github.com/devlikeapro/waha)
+
+## 📄 Licence
+
+MIT
 
 ## 🚀 Déploiement rapide sur Render
 
