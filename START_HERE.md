@@ -29,7 +29,7 @@ Si vous êtes pressé :
 
 ### 2. Variables d'environnement
 
-Ouvrez **[.env.render](./.env.render)** et copiez TOUTES les variables dans Render (Environment → Add Environment Variable).
+Ouvrez **[render.env](./render.env)** et copiez TOUTES les variables dans Render (Environment → Add Environment Variable).
 
 **⚠️ Changez** :
 - `WAHA_API_KEY` : Générez une vraie clé forte
@@ -74,7 +74,7 @@ Réponse attendue : `{"status":"ok"}`
 | Fichier | Description |
 |---------|-------------|
 | **[RENDER_MANUAL_SETUP.md](./RENDER_MANUAL_SETUP.md)** | 📖 Guide détaillé pas à pas |
-| **[.env.render](./.env.render)** | 📋 Toutes les variables en un seul fichier |
+| **[render.env](./render.env)** | 📋 Toutes les variables en un seul fichier |
 | **[RENDER_TROUBLESHOOTING.md](./RENDER_TROUBLESHOOTING.md)** | 🔧 Dépannage complet |
 | **[RENDER_QUICK_FIX.md](./RENDER_QUICK_FIX.md)** | ⚡ Corrections rapides |
 | **[NEON_SETUP.md](./NEON_SETUP.md)** | ✅ Configuration Neon (déjà fait) |

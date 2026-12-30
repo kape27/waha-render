@@ -317,17 +317,15 @@ Avant de créer le service, vérifiez :
 
 ## 💡 Variables d'environnement - Fichier unique
 
-Toutes les variables sont dans **[.env.render](./.env.render)**
+Toutes les variables sont dans **[render.env](./render.env)** (sans commentaires)
 
 **Ce fichier contient** :
-- ✅ Toutes les 14 variables nécessaires
+- ✅ Les 14 variables nécessaires
 - ✅ DATABASE_URL Neon (déjà remplie)
-- ✅ Commentaires détaillés
-- ✅ Instructions de configuration
-- ✅ Indication des secrets
+- ✅ Format prêt à copier-coller
 
 **À changer** :
-- `WAHA_API_KEY` : Générez une clé forte
+- `WAHA_API_KEY` : Générez une clé forte (32+ caractères)
 - `WAHA_SWAGGER_PASSWORD` : Mettez un mot de passe
 
 **À marquer "Secret"** (3 variables) :
