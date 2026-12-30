@@ -51,9 +51,24 @@ async function testConnection(connectionString) {
     console.log(`   Version: ${result.rows[0].version.split(' ')[0]} ${result.rows[0].version.split(' ')[1]}`);
     console.log('');
 
-    // Test de création de table (simulé)
+    // Test des permissions (tables + création de base requise par WAHA)
     log('yellow', '⏳', 'Test des permissions...');
-    
+
+    try {
+      const roleResult = await client.query(
+        'SELECT rolcreatedb FROM pg_roles WHERE rolname = current_user'
+      );
+      const canCreateDb = roleResult.rows[0]?.rolcreatedb === true;
+      if (canCreateDb) {
+        log('green', '✅', 'Droit CREATEDB OK (WAHA peut créer ses bases waha_*)');
+      } else {
+        log('red', '❌', 'Le rôle ne peut pas créer de bases (WAHA en a besoin)');
+        console.log('   • Accordez CREATEDB au rôle ou utilisez le stockage local');
+      }
+    } catch (err) {
+      log('yellow', '⚠️', `Vérification CREATEDB impossible: ${err.message}`);
+    }
+
     try {
       await client.query(`
         CREATE TABLE IF NOT EXISTS waha_test_connection (
@@ -131,9 +146,9 @@ async function main() {
   console.log('');
 
   // Récupérer l'URL depuis les arguments ou variable d'environnement
-  const connectionString = 
-    process.argv[2] || 
-    process.env.WAHA_SESSION_STORE_URL || 
+  const connectionString =
+    process.argv[2] ||
+    process.env.WHATSAPP_SESSIONS_POSTGRESQL_URL ||
     process.env.DATABASE_URL;
 
   if (!connectionString) {
@@ -143,7 +158,7 @@ async function main() {
     console.log('  node test-postgres-connection.js "postgresql://user:pass@host/db"');
     console.log('');
     console.log('Ou définissez la variable d\'environnement:');
-    console.log('  export WAHA_SESSION_STORE_URL="postgresql://..."');
+    console.log('  export WHATSAPP_SESSIONS_POSTGRESQL_URL="postgresql://..."');
     console.log('  node test-postgres-connection.js');
     console.log('');
     process.exit(1);

@@ -14,11 +14,15 @@ hexstrike.log
 
 # WAHA files
 files/
+media/
+data/
 .wwebjs_auth/
 .wwebjs_cache/
 
 # Sessions
 sessions/
+.media/
+.sessions/
 *.data.json
 
 # Cloudflare Hyperdrive

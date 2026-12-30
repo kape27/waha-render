@@ -73,7 +73,7 @@ echo "━━━━━━━━━━━━━━━━━━━━━━━━�
 echo ""
 echo "Variable d'environnement à ajouter dans Render:"
 echo ""
-echo "WAHA_SESSION_STORE_URL=$HYPERDRIVE_URL"
+echo "WHATSAPP_SESSIONS_POSTGRESQL_URL=$HYPERDRIVE_URL"
 echo ""
 echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
 echo ""

@@ -1,344 +1,236 @@
-# WAHA - WhatsApp HTTP API
+# WAHA - WhatsApp HTTP API sur Render
 
-API REST pour WhatsApp avec support multi-sessions.
+Déploiement clé en main de [WAHA](https://waha.devlike.pro/) sur **Render** :
+image Docker officielle `devlikeapro/waha:noweb`, disque persistant pour les
+sessions et les médias, et PostgreSQL optionnel.
 
-## 🚀 Déploiement sur Render
+Depuis WAHA `2026.6.1`, toutes les fonctionnalités (multi-sessions, stockages
+PostgreSQL/S3, sécurité, health check) sont incluses dans l'image gratuite
+`devlikeapro/waha`.
 
-### 1. Configuration
+## 🚀 Déploiement sur Render (recommandé : Blueprint)
 
-**Repository** : https://github.com/kape27/waha-render
+1. Poussez ce dépôt sur GitHub.
+2. Dans Render : **New +** → **Blueprint**, puis sélectionnez le dépôt.
+3. Render lit `render.yaml` et crée le service `waha-api` avec :
+   - **Runtime** : Docker (`Dockerfile`)
+   - **Plan** : `1c-2g` (plan actuel ; Docker et disque persistant nécessitent un plan payant)
+   - **Disque persistant** : `/app/data` (1 Go)
+   - **Health check** : `/health`
+   - **Variables sensibles générées automatiquement** par Render
+4. Attendez la fin du déploiement (statut **Live**).
+   > Le Blueprint crée un nouveau service nommé `waha-api`. Si un ancien
+   > service existe déjà (par exemple `waha-render-hbpd`), supprimez-le ou
+   > mettez à jour manuellement sa configuration (voir la section suivante)
+   > avant de synchroniser le Blueprint.
+5. Dans **Environment**, copiez les secrets générés :
+   - `WAHA_API_KEY` → clé pour appeler l'API (`X-Api-Key`)
+   - `WAHA_DASHBOARD_PASSWORD` → mot de passe du dashboard (utilisateur `admin`)
+   - `WHATSAPP_SWAGGER_PASSWORD` → mot de passe Swagger (utilisateur `admin`)
 
-**Stack** :
-- Docker (image officielle WAHA)
-- PostgreSQL Neon (base de données)
-- Render (hébergement)
+### Accès
 
-### 2. Déploiement manuel
+| Ressource | URL | Identifiants |
+|-----------|-----|--------------|
+| Dashboard | `https://<service>.onrender.com/dashboard` | `admin` + `WAHA_DASHBOARD_PASSWORD` (puis renseigner `WAHA_API_KEY` dans le dashboard) |
+| Swagger (OpenAPI) | `https://<service>.onrender.com/` | `admin` + `WHATSAPP_SWAGGER_PASSWORD` |
+| API | `https://<service>.onrender.com/api/...` | Header `X-Api-Key: <WAHA_API_KEY>` |
+| Ping public | `/ping` | aucune (pour Render) |
+| Santé publique | `/health` | aucune (pour Render) |
 
-1. **Render.com** → **New +** → **Web Service**
-2. Connectez le repository GitHub
-3. **Runtime** : Docker
-4. **Plan** : Standard (minimum)
+> **Un `401 Unauthorized` sur `/`, `/dashboard` ou `/api/...` est normal sans
+> identifiants.** Ce n'est pas une erreur de déploiement. Seul `/health` doit
+> répondre `200` sans clé pour que Render valide le service.
 
-### 3. Variables d'environnement
+## 🛠️ Déploiement manuel sur Render
 
-Copiez les variables de `render.env` dans Render Environment.
+1. **New +** → **Web Service**, connectez le dépôt.
+2. **Runtime** : Docker, **Plan** : `1c-2g`.
+3. **Health Check Path** : `/health`.
+4. **Disque persistant** : mount path `/app/data`, taille 1 Go minimum.
+5. Ajoutez les variables de `render.env` dans **Environment** (remplacez les
+   valeurs `<...>` par des secrets générés avec `openssl rand -hex 32` et
+   l'URL par celle de votre service).
+6. Déployez.
 
-**⚠️ Marquez comme "Secret"** :
-- `WAHA_SESSION_STORE_URL`
-- `WAHA_API_KEY`
-- `WAHA_SWAGGER_PASSWORD`
+## 📋 Variables d'environnement importantes
 
-### 4. Configuration avancée
+| Variable | Valeur recommandée | Rôle |
+|----------|--------------------|------|
+| `PORT` | `10000` | Port HTTP imposé par Render |
+| `WHATSAPP_API_PORT` | `10000` | Port HTTP lu par WAHA |
+| `WHATSAPP_DEFAULT_ENGINE` | `NOWEB` | Moteur léger sans navigateur |
+| `WAHA_NAMESPACE` | `all` | Namespace commun de stockage |
+| `WAHA_LOCAL_STORE_BASE_DIR` | `/app/data/sessions` | Sessions locales sur le disque Render |
+| `WHATSAPP_FILES_FOLDER` | `/app/data/media` | Médias sur le disque Render |
+| `WHATSAPP_FILES_LIFETIME` | `180` | Durée de conservation des médias (secondes, `0` = illimité) |
+| `WAHA_API_KEY` | secret | Clé API (`X-Api-Key`) |
+| `WHATSAPP_API_KEY_EXCLUDE_PATH` | `ping,health` | Autorise `/ping` et `/health` sans clé API |
+| `WAHA_DASHBOARD_USERNAME` / `WAHA_DASHBOARD_PASSWORD` | `admin` / secret | Connexion au dashboard |
+| `WHATSAPP_SWAGGER_ENABLED` | `true` | Active Swagger |
+| `WHATSAPP_SWAGGER_USERNAME` / `WHATSAPP_SWAGGER_PASSWORD` | `admin` / secret | Connexion à Swagger |
+| `WAHA_BASE_URL` / `WAHA_PUBLIC_URL` | `https://<service>.onrender.com` | URL publique pour les médias/webhooks |
+| `WAHA_LOG_FORMAT` | `JSON` | Logs lisibles dans Render |
+| `WAHA_CLIENT_DEVICE_NAME` | `WAHA on Render` | Nom affiché dans « Appareils liés » |
+| `WAHA_CLIENT_BROWSER_NAME` | `Chrome` | Nom du navigateur associé |
 
-- **Health Check Path** : `/health`
-- **Initial Delay** : 90 secondes
+### ⚠️ Noms de variables à ne pas utiliser
 
-## 📚 Documentation
+Ces anciens noms sont ignorés par les versions actuelles de WAHA et étaient
+la cause de plusieurs dysfonctionnements du déploiement :
 
-- [Documentation WAHA](https://waha.devlike.pro/)
-- [GitHub WAHA](https://github.com/devlikeapro/waha)
+- `WAHA_API_PORT` → utiliser `PORT` ou `WHATSAPP_API_PORT`
+- `WAHA_SESSION_STORE` / `WAHA_SESSION_STORE_URL` → utiliser
+  `WHATSAPP_SESSIONS_POSTGRESQL_URL` (ou le stockage local)
+- `WAHA_FILES_FOLDER` → utiliser `WHATSAPP_FILES_FOLDER`
+- `WAHA_SWAGGER_ENABLED` / `WAHA_SWAGGER_USERNAME` / `WAHA_SWAGGER_PASSWORD`
+  → utiliser `WHATSAPP_SWAGGER_*`
+- `WAHA_API_KEY_EXCLUDE_PATH` → utiliser `WHATSAPP_API_KEY_EXCLUDE_PATH`
+- `WAHA_CLIENT_PLATFORM_TYPE` → utiliser `WAHA_CLIENT_BROWSER_NAME`
 
-## 📄 Licence
+## 💾 Stockage et persistance
 
-MIT
+Par défaut, tout est stocké sur le **disque persistant Render** monté sur
+`/app/data` :
 
-## 🚀 Déploiement rapide sur Render
+- Sessions WhatsApp : `/app/data/sessions`
+- Médias : `/app/data/media`
 
-### Option 1 : Via l'interface Render (recommandé)
+Les données survivent aux redéploiements et redémarrages. Un disque Render
+n'est accessible qu'à une seule instance : ne scalez pas le service à plusieurs
+instances avec un disque.
 
-1. **Créer un compte Render** : [render.com](https://render.com)
+### PostgreSQL optionnel (Neon, Supabase, Render Postgres...)
 
-2. **Créer une base de données PostgreSQL** :
-   - Dans le dashboard Render, cliquez sur "New +" → "PostgreSQL"
-   - Nom : `waha-postgres`
-   - Plan : Starter (gratuit) ou supérieur
-   - Notez l'URL de connexion générée
+Pour stocker les sessions dans PostgreSQL à la place du disque :
 
-3. **Créer un Web Service** :
-   - Cliquez sur "New +" → "Web Service"
-   - Connectez votre repository GitHub/GitLab
-   - Ou utilisez "Deploy an existing image from a registry"
-   - Configuration :
-     - **Name** : `waha-api`
-     - **Runtime** : Docker
-     - **Plan** : Standard minimum (requis pour Docker)
-     - **Docker Command** : (laisser vide, utilise le défaut)
-
-4. **Configurer les variables d'environnement** :
-   ```
-   WAHA_API_PORT=3000
-   WAHA_API_KEY=<générer une clé secrète>
-   WAHA_SESSION_STORE=POSTGRES
-   WAHA_SESSION_STORE_URL=<URL PostgreSQL de l'étape 2>
-   WHATSAPP_DEFAULT_ENGINE=NOWEB
-   WAHA_DASHBOARD_ENABLED=true
-   WAHA_SWAGGER_ENABLED=true
-   ```
-
-5. **Ajouter un disque persistant** (optionnel) :
-   - Dans les paramètres du service → "Disks"
-   - Nom : `waha-files`
-   - Mount Path : `/app/files`
-   - Taille : 10 GB
-
-6. **Déployer** : Cliquez sur "Create Web Service"
-
-### Option 2 : Via render.yaml (Infrastructure as Code)
-
-1. Pushez ce repository sur GitHub/GitLab
-2. Dans Render, cliquez sur "New +" → "Blueprint"
-3. Connectez votre repository
-4. Render détectera automatiquement le fichier `render.yaml`
-5. Configurez les variables manquantes si nécessaire
-6. Déployez !
-
-## 📋 Configuration
-
-### Variables d'environnement essentielles
-
-| Variable | Description | Valeur par défaut |
-|----------|-------------|-------------------|
-| `WAHA_API_KEY` | Clé API pour sécuriser l'accès | *Requis* |
-| `WAHA_SESSION_STORE` | Type de stockage des sessions | `FILE` |
-| `WAHA_SESSION_STORE_URL` | URL PostgreSQL (Cloudflare/Neon/Supabase) | - |
-| `WHATSAPP_DEFAULT_ENGINE` | Moteur WhatsApp | `NOWEB` |
-| `WHATSAPP_HOOK_URL` | URL pour recevoir les webhooks | - |
-| `WAHA_DASHBOARD_ENABLED` | Activer le dashboard web | `true` |
-
-> **💡 Base de données** : Ce projet utilise PostgreSQL hébergé sur Cloudflare Hyperdrive ou un fournisseur externe (Neon, Supabase). Consultez [CLOUDFLARE_DATABASE.md](./CLOUDFLARE_DATABASE.md) pour la configuration.
-
-### Moteurs WhatsApp disponibles
-
-- **NOWEB** (recommandé) : Léger, stable, pas de navigateur
-- **WEBJS** : Basé sur Chrome, plus de fonctionnalités mais plus lourd
-- **GOWS** : Implémentation Go, performant
-- **WPP** : Alternative à WEBJS
-
-## 🔧 Utilisation
-
-### Accéder à l'API
-
-Une fois déployé, votre API sera disponible à :
-```
-https://votre-app.onrender.com
+```env
+WHATSAPP_SESSIONS_POSTGRESQL_URL=postgresql://user:password@host:5432/db?sslmode=require
 ```
 
-### Dashboard
+Notes :
 
-Accédez au dashboard pour gérer vos sessions :
-```
-https://votre-app.onrender.com/dashboard
-```
+- WAHA crée plusieurs bases (`waha_<namespace>`, `waha_<session>`...) : le rôle
+  PostgreSQL doit avoir le droit `CREATEDB` et pouvoir créer/supprimer des bases.
+- Avec Neon, utilisez la chaîne de connexion directe avec `?sslmode=require`.
+- N'utilisez pas Cloudflare Hyperdrive depuis Render : il est destiné aux
+  Workers Cloudflare.
+- Vous pouvez tester la connexion avant de déployer :
+  `npm run test:db -- "postgresql://user:password@host:5432/db?sslmode=require"`
 
-### Documentation API (Swagger)
+## 🔧 Utilisation de l'API
 
-```
-https://votre-app.onrender.com/api
-```
-
-### Créer une session WhatsApp
+### Créer et démarrer une session
 
 ```bash
-curl -X POST https://votre-app.onrender.com/api/sessions/start \
-  -H "X-Api-Key: votre-cle-api" \
+curl -X POST https://<service>.onrender.com/api/sessions \
+  -H "X-Api-Key: $WAHA_API_KEY" \
   -H "Content-Type: application/json" \
-  -d '{
-    "name": "default",
-    "config": {
-      "engine": "NOWEB"
-    }
-  }'
+  -d '{"name": "default", "start": true}'
 ```
 
-### Obtenir le QR Code
+### Récupérer le QR Code
 
 ```bash
-curl https://votre-app.onrender.com/api/default/auth/qr \
-  -H "X-Api-Key: votre-cle-api"
+curl https://<service>.onrender.com/api/default/auth/qr \
+  -H "X-Api-Key: $WAHA_API_KEY" \
+  -o qr.png
 ```
 
 ### Envoyer un message
 
 ```bash
-curl -X POST https://votre-app.onrender.com/api/sendText \
-  -H "X-Api-Key: votre-cle-api" \
+curl -X POST https://<service>.onrender.com/api/sendText \
+  -H "X-Api-Key: $WAHA_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
     "session": "default",
     "chatId": "33612345678@c.us",
-    "text": "Bonjour depuis WAHA!"
+    "text": "Bonjour depuis WAHA !"
   }'
 ```
 
-## 💾 Stockage et persistance
-
-### Sessions
-
-Les sessions WhatsApp sont stockées dans PostgreSQL hébergé sur Cloudflare ou un fournisseur externe (Neon, Supabase, etc.).
-
-**Configuration** :
-```
-WAHA_SESSION_STORE=POSTGRES
-WAHA_SESSION_STORE_URL=postgresql://user:pass@host/waha?sslmode=require
-```
-
-Consultez [CLOUDFLARE_DATABASE.md](./CLOUDFLARE_DATABASE.md) pour :
-- Configuration de Cloudflare Hyperdrive (proxy PostgreSQL optimisé)
-- Options de fournisseurs PostgreSQL (Neon, Supabase, Render)
-- Instructions de configuration détaillées
-- Dépannage des connexions
-
-Avantages :
-- ✅ Persistance garantie lors des redémarrages
-- ✅ Pas de perte de session
-- ✅ Scalabilité possible
-- ✅ Accélération avec Cloudflare Hyperdrive
-
-### Fichiers média
-
-Les fichiers (images, vidéos, documents) peuvent être stockés :
-
-1. **Disque local** (défaut) : Via le disque persistant Render
-2. **S3** : Configurez AWS S3 ou compatible
-   ```
-   WAHA_FILES_STORAGE=S3
-   WAHA_S3_BUCKET=mon-bucket
-   WAHA_S3_REGION=us-east-1
-   WAHA_S3_ACCESS_KEY_ID=...
-   WAHA_S3_SECRET_ACCESS_KEY=...
-   ```
-
-## 🔒 Sécurité
-
-### Clé API
-
-**Important** : Générez une clé API forte et gardez-la secrète !
+### Vérifier le service
 
 ```bash
-# Générer une clé aléatoire
-openssl rand -base64 32
+curl https://<service>.onrender.com/ping
+# {"message":"pong"}
+
+curl https://<service>.onrender.com/health
+# {"status":"ok", ...}
 ```
 
-### HTTPS
+## 🧪 Développement local
 
-Render fournit automatiquement des certificats SSL gratuits pour tous les services.
-
-### Authentification Swagger
-
-Protégez la documentation API avec :
-```
-WAHA_SWAGGER_USERNAME=admin
-WAHA_SWAGGER_PASSWORD=votre-mot-de-passe-fort
+```bash
+docker compose up
 ```
 
-## 📊 Monitoring
+- Dashboard : http://localhost:3000/dashboard (`admin` / `admin`)
+- Swagger : http://localhost:3000/ (`admin` / `admin`)
+- API : `X-Api-Key: dev-api-key`
+- Données locales : dossier `./data` (ignoré par Git)
 
-### Health Check
+Pour arrêter : `docker compose down`.
 
-Render vérifie automatiquement `/health` pour s'assurer que le service fonctionne.
+## 🔐 Sécurité
 
-### Logs
-
-Consultez les logs en temps réel dans le dashboard Render.
-
-### Métriques Prometheus (optionnel)
-
-Activez les métriques :
-```
-WAHA_PROMETHEUS_ENABLED=true
-```
-
-Accès : `https://votre-app.onrender.com/metrics`
-
-## 🧩 Intégrations
-
-### ChatWoot
-
-Pour intégrer avec ChatWoot :
-
-1. Ajoutez Redis sur Render (ou utilisez un service externe)
-2. Configurez les variables :
-   ```
-   WAHA_APPS_ON=chatwoot
-   WAHA_REDIS_URL=redis://...
-   ```
-3. Configurez via l'API Apps
-
-### Webhooks
-
-Configurez les webhooks pour recevoir les messages :
-```
-WHATSAPP_HOOK_URL=https://votre-backend.com/webhook
-WHATSAPP_HOOK_EVENTS=message,message.any,state.change
-```
-
-## 💰 Coûts estimés sur Render
-
-**Avec PostgreSQL Cloudflare/Externe :**
-- **PostgreSQL Neon (Serverless)** : Gratuit jusqu'à 0.5GB
-- **Cloudflare Hyperdrive** : Gratuit jusqu'à 1M requêtes/mois
-- **Web Service Standard (Render)** : ~7$/mois
-- **Disque 10GB (Render)** : ~1$/mois
-
-**Total minimum** : ~8$/mois (ou ~0$/mois si plans gratuits suffisent)
-
-**Alternative sans base externe :**
-- **PostgreSQL sur Render (Starter)** : 7$/mois (256MB)
-- **Web Service Standard** : 7$/mois
-- **Disque 10GB** : 1$/mois
-
-**Total avec BDD Render** : ~15$/mois
-
-> 💡 **Recommandation** : Neon gratuit + Cloudflare Hyperdrive gratuit = coût minimal !
+- Tous les secrets sont générés par Render (`generateValue: true`) avec le
+  Blueprint, ou à générer manuellement avec `openssl rand -hex 32`.
+- `WAHA_API_KEY` protège toutes les routes `/api/...` via le header `X-Api-Key`.
+- Seuls `/ping` et `/health` sont volontairement publics pour le health check
+  Render (`WHATSAPP_API_KEY_EXCLUDE_PATH=ping,health`).
+- Le dashboard et Swagger sont protégés par leurs identifiants respectifs.
+- Render fournit HTTPS automatiquement sur `*.onrender.com`.
 
 ## 🆘 Dépannage
 
-### Le service ne démarre pas
+### Le déploiement Render échoue
 
-1. Vérifiez les logs dans le dashboard Render
-2. Assurez-vous que `WAHA_SESSION_STORE_URL` est correctement configuré
-3. Vérifiez que vous utilisez au moins le plan Standard
+1. **Health check en échec (401)** : vérifiez que
+   `WHATSAPP_API_KEY_EXCLUDE_PATH=ping,health` est bien défini (nom exact) et
+   que `GET /health` répond `200` sans clé.
+2. **Plan invalide** : `standard` n'existe plus ; utilisez `1c-2g` (ou
+   `0.5c-512mb`).
+3. **Port introuvable** : `PORT=10000` et `WHATSAPP_API_PORT=10000` doivent être
+   définis ; le conteneur écoute sur `10000`.
+4. **Erreur PostgreSQL au démarrage** : supprimez
+   `WHATSAPP_SESSIONS_POSTGRESQL_URL` pour revenir au stockage local, puis
+   vérifiez l'URL et les droits `CREATEDB`.
+5. Consultez les logs du service dans Render et cherchez `Failed to start WAHA`
+   ou `EADDRINUSE`.
 
-### Session WhatsApp perdue
+### 401 Unauthorized
 
-1. Vérifiez que PostgreSQL externe (Cloudflare/Neon/Supabase) est accessible
-2. Testez la connexion : `psql "votre-url-postgresql"`
-3. Consultez les logs Render pour des erreurs de connexion BDD
-4. Vérifiez que `?sslmode=require` est présent dans l'URL
-5. Consultez [CLOUDFLARE_DATABASE.md](./CLOUDFLARE_DATABASE.md) pour le dépannage détaillé
+- `/`, `/dashboard`, `/api/...` sans identifiants → comportement normal.
+- Dashboard : utilisateur `admin` + `WAHA_DASHBOARD_PASSWORD`.
+- Swagger : utilisateur `admin` + `WHATSAPP_SWAGGER_PASSWORD`.
+- API : header `X-Api-Key: <WAHA_API_KEY>` (ou paramètre `?x-api-key=...`).
+- Vérifiez que les variables utilisent les bons préfixes (`WAHA_DASHBOARD_*`,
+  `WHATSAPP_SWAGGER_*`).
 
-### Pas de messages reçus
+### Session WhatsApp perdue après redéploiement
 
-1. Vérifiez que la session est en état `WORKING`
-2. Testez le webhook avec un service comme webhook.site
-3. Vérifiez les événements configurés dans `WHATSAPP_HOOK_EVENTS`
+- Vérifiez que le disque est monté sur `/app/data` et que
+  `WAHA_LOCAL_STORE_BASE_DIR=/app/data/sessions`.
+- Sans disque (ou si le chemin est hors `/app/data`), le système de fichiers
+  Render est éphémère et les sessions sont perdues.
+
+## 🔄 Mise à jour de WAHA
+
+Le `Dockerfile` épingle `devlikeapro/waha:noweb-2026.12.1`. Pour mettre à jour,
+changez le tag (par exemple `devlikeapro/waha:noweb` pour suivre la dernière
+version), puis redéployez.
 
 ## 📚 Documentation
 
 - [Documentation officielle WAHA](https://waha.devlike.pro/)
-- [API Reference](https://waha.devlike.pro/docs/how-to/engines/)
-- [GitHub](https://github.com/devlikeapro/waha)
-
-## 🔄 Mise à jour
-
-Render peut automatiquement redéployer lors de nouvelles versions :
-
-1. Dans les paramètres du service, activez "Auto-Deploy"
-2. Ou manuellement : "Manual Deploy" → "Deploy latest commit"
-
-Pour mettre à jour l'image Docker :
-```yaml
-# Dans render.yaml ou les paramètres
-dockerImage: devlikeapro/waha:latest
-# ou une version spécifique
-dockerImage: devlikeapro/waha:2026.11.1
-```
+- [Configuration WAHA](https://waha.devlike.pro/docs/how-to/config/)
+- [Stockages WAHA](https://waha.devlike.pro/docs/how-to/storages/)
+- [Sécurité WAHA](https://waha.devlike.pro/docs/how-to/security/)
+- [Dépannage Render](https://render.com/docs/troubleshooting-deploys)
+- [GitHub WAHA](https://github.com/devlikeapro/waha)
 
 ## 📝 Licence
 
-WAHA est disponible en deux versions :
-- **WAHA Core** : Open source, fonctionnalités de base
-- **WAHA Plus** : Version commerciale avec fonctionnalités avancées
-
-Consultez la [documentation officielle](https://waha.devlike.pro/) pour plus de détails.
+MIT

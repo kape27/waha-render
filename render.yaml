@@ -1,85 +1,113 @@
 services:
-  # Service principal WAHA
+  # Service principal WAHA sur Render
   - type: web
     name: waha-api
     runtime: docker
-    plan: standard # Minimum requis pour Docker
+    # Plan payant actuel (Docker + disque persistant). Ancien nom "standard" obsolète.
+    plan: 1c-2g
     dockerfilePath: ./Dockerfile
     dockerContext: .
-    
-    # Configuration des ressources
-    autoDeploy: true
-    
-    # Variables d'environnement
-    envVars:
-      # API Configuration
-      - key: WAHA_API_PORT
-        value: 10000
-      
-      - key: WAHA_API_KEY
-        generateValue: true # Render génère une clé aléatoire sécurisée
-      
-      # Webhook Configuration
-      - key: WHATSAPP_HOOK_URL
-        value: # À remplir avec votre URL de webhook
-      
-      - key: WHATSAPP_HOOK_EVENTS
-        value: message,message.any,state.change,group.join
-      
-      # Session Storage - PostgreSQL Neon
-      - key: WAHA_SESSION_STORE
-        value: POSTGRES
-      
-      - key: WAHA_SESSION_STORE_URL
-        sync: false # À configurer manuellement dans le dashboard Render
-      
-      # File Storage - Utiliser local ou S3
-      - key: WAHA_FILES_FOLDER
-        value: /app/files
-      
-      - key: WHATSAPP_FILES_LIFETIME
-        value: "180" # Durée de vie des fichiers en secondes
-      
-      # WhatsApp Engine - NOWEB (plus stable et léger)
-      - key: WHATSAPP_DEFAULT_ENGINE
-        value: NOWEB
-      
-      # Logging
-      - key: DEBUG
-        value: "0"
-      
-      - key: WAHA_LOG_LEVEL
-        value: info
-      
-      # Security
-      - key: WAHA_SWAGGER_ENABLED
-        value: "true"
-      
-      - key: WAHA_SWAGGER_USERNAME
-        value: admin
-      
-      - key: WAHA_SWAGGER_PASSWORD
-        generateValue: true
-      
-      # Dashboard
-      - key: WAHA_DASHBOARD_ENABLED
-        value: "true"
-      
-      # Device Configuration
-      - key: WAHA_CLIENT_DEVICE_NAME
-        value: "WAHA on Render"
-      
-      - key: WAHA_CLIENT_PLATFORM_TYPE
-        value: chrome
-    
-    # Disques persistants pour les fichiers
-    disk:
-      name: waha-files
-      mountPath: /app/files
-      sizeGB: 10
-    
-    # Health check
+    autoDeployTrigger: commit
     healthCheckPath: /health
 
-# Base de données PostgreSQL - géré sur Cloudflare
-# Pas besoin de créer une database sur Render
+    # Disque persistant : sessions + médias WAHA
+    disk:
+      name: waha-data
+      mountPath: /app/data
+      sizeGB: 1
+
+    envVars:
+      # --- Réseau ---
+      # Render définit PORT=10000 ; on le fixe explicitement pour éviter toute ambiguïté.
+      - key: PORT
+        value: "10000"
+
+      - key: WHATSAPP_API_PORT
+        value: "10000"
+
+      # Render fournit automatiquement RENDER_EXTERNAL_URL (https://<service>.onrender.com)
+      - key: WAHA_BASE_URL
+        fromService:
+          name: waha-api
+          type: web
+          envVarKey: RENDER_EXTERNAL_URL
+
+      - key: WAHA_PUBLIC_URL
+        fromService:
+          name: waha-api
+          type: web
+          envVarKey: RENDER_EXTERNAL_URL
+
+      # --- Moteur WhatsApp ---
+      - key: WHATSAPP_DEFAULT_ENGINE
+        value: NOWEB
+
+      - key: WAHA_NAMESPACE
+        value: all
+
+      # --- Stockage local persistant (disque Render monté sur /app/data) ---
+      - key: WAHA_LOCAL_STORE_BASE_DIR
+        value: /app/data/sessions
+
+      - key: WHATSAPP_FILES_FOLDER
+        value: /app/data/media
+
+      - key: WHATSAPP_FILES_LIFETIME
+        value: "180"
+
+      # Optionnel : stockage des sessions dans PostgreSQL (Neon, Supabase...)
+      # au lieu du stockage local. Le rôle PostgreSQL doit pouvoir créer des bases.
+      # - key: WHATSAPP_SESSIONS_POSTGRESQL_URL
+      #   sync: false
+
+      # --- Sécurité ---
+      # Render génère automatiquement les secrets ; récupérez-les dans
+      # Environment après le premier déploiement.
+      - key: WAHA_API_KEY
+        generateValue: true
+
+      # /health et /ping doivent rester accessibles sans clé pour le health check Render.
+      # Nom exact attendu par WAHA : WHATSAPP_API_KEY_EXCLUDE_PATH (sans slash initial).
+      - key: WHATSAPP_API_KEY_EXCLUDE_PATH
+        value: ping,health
+
+      - key: WAHA_DASHBOARD_ENABLED
+        value: "true"
+
+      - key: WAHA_DASHBOARD_USERNAME
+        value: admin
+
+      - key: WAHA_DASHBOARD_PASSWORD
+        generateValue: true
+
+      - key: WHATSAPP_SWAGGER_ENABLED
+        value: "true"
+
+      - key: WHATSAPP_SWAGGER_USERNAME
+        value: admin
+
+      - key: WHATSAPP_SWAGGER_PASSWORD
+        generateValue: true
+
+      # --- Logs ---
+      - key: WAHA_LOG_FORMAT
+        value: JSON
+
+      - key: WAHA_LOG_LEVEL
+        value: info
+
+      - key: WAHA_PRINT_QR
+        value: "False"
+
+      # --- Appareil ---
+      - key: WAHA_CLIENT_DEVICE_NAME
+        value: WAHA on Render
+
+      - key: WAHA_CLIENT_BROWSER_NAME
+        value: Chrome
+
+      # --- Webhooks (optionnel) ---
+      # - key: WHATSAPP_HOOK_URL
+      #   sync: false
+      # - key: WHATSAPP_HOOK_EVENTS
+      #   value: message,message.any,session.status

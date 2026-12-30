@@ -1,7 +1,7 @@
 {
   "name": "waha-render",
   "version": "1.0.0",
-  "description": "WAHA (WhatsApp HTTP API) - Configuration pour déploiement sur Render avec PostgreSQL Cloudflare",
+  "description": "WAHA (WhatsApp HTTP API) - Configuration pour déploiement sur Render avec disque persistant et PostgreSQL optionnel",
   "main": "index.js",
   "scripts": {
     "test:db": "node scripts/test-postgres-connection.js",

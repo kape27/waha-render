@@ -19,9 +19,13 @@ chmod +x scripts/setup-cloudflare-db.sh
 1. Vérifier que Wrangler CLI est installé
 2. Vous connecter à Cloudflare
 3. Demander votre URL PostgreSQL (Neon, Supabase, etc.)
-4. Créer une configuration Hyperdrive
+4. Créer une configuration Hyperdrive (Cloudflare Workers uniquement)
 5. Générer l'URL Hyperdrive pour WAHA
 6. Sauvegarder l'URL dans `.hyperdrive_url`
+
+> ⚠️ Pour un déploiement WAHA sur **Render**, n'utilisez pas Hyperdrive :
+> utilisez directement l'URL PostgreSQL (Neon, Supabase, Render Postgres)
+> dans `WHATSAPP_SESSIONS_POSTGRESQL_URL`.
 
 **Exemple :**
 ```bash
@@ -32,7 +36,7 @@ Entrez l'URL PostgreSQL: postgresql://user:pass@ep-xxx.neon.tech/waha?sslmode=re
 
 # Sortie:
 ✅ Hyperdrive configuré avec succès !
-WAHA_SESSION_STORE_URL=postgresql://user:pass@abc123.hyperdrive.database.cloudflare.com:5432/waha?sslmode=require
+WHATSAPP_SESSIONS_POSTGRESQL_URL=postgresql://user:pass@host:5432/waha?sslmode=require
 ```
 
 ---
@@ -52,7 +56,7 @@ npm install pg
 node scripts/test-postgres-connection.js "postgresql://user:pass@host/waha?sslmode=require"
 
 # Ou avec variable d'environnement
-export WAHA_SESSION_STORE_URL="postgresql://user:pass@host/waha?sslmode=require"
+export WHATSAPP_SESSIONS_POSTGRESQL_URL="postgresql://user:pass@host/waha?sslmode=require"
 node scripts/test-postgres-connection.js
 ```
 
@@ -135,7 +139,7 @@ node scripts/test-postgres-connection.js "$(cat .hyperdrive_url)"
 
 ```bash
 # Ajoutez la variable d'environnement dans Render:
-WAHA_SESSION_STORE_URL=<votre-url-postgresql-ou-hyperdrive>
+WHATSAPP_SESSIONS_POSTGRESQL_URL=<votre-url-postgresql>
 
 # Déployez
 git push
@@ -231,7 +235,7 @@ Une fois déployé, vous pouvez tester la connexion depuis Render :
 
 ```bash
 # Dans Render Shell
-psql "$WAHA_SESSION_STORE_URL"
+psql "$WHATSAPP_SESSIONS_POSTGRESQL_URL"
 
 # Vérifier les tables WAHA
 \dt
