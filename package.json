@@ -1,0 +1,30 @@
+{
+  "name": "waha-render",
+  "version": "1.0.0",
+  "description": "WAHA (WhatsApp HTTP API) - Configuration pour déploiement sur Render avec PostgreSQL Cloudflare",
+  "main": "index.js",
+  "scripts": {
+    "test:db": "node scripts/test-postgres-connection.js",
+    "dev": "docker-compose up",
+    "dev:down": "docker-compose down",
+    "setup:hyperdrive": "bash scripts/setup-cloudflare-db.sh"
+  },
+  "keywords": [
+    "whatsapp",
+    "api",
+    "waha",
+    "render",
+    "cloudflare",
+    "hyperdrive",
+    "postgresql"
+  ],
+  "author": "",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/votre-username/waha-render.git"
+  },
+  "devDependencies": {
+    "pg": "^8.11.3"
+  }
+}

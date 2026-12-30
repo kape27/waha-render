@@ -1,0 +1,104 @@
+# docker-compose.yml pour développement local
+# Pour tester avant de déployer sur Render
+
+version: '3.8'
+
+services:
+  waha:
+    image: devlikeapro/waha:latest
+    # Pour WAHA Plus: devlikeapro/waha-plus:latest
+    container_name: waha
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      # API
+      - WAHA_API_PORT=3000
+      - WAHA_API_KEY=votre-cle-api-dev
+      
+      # Session Storage - Utilise PostgreSQL
+      - WAHA_SESSION_STORE=POSTGRES
+      - WAHA_SESSION_STORE_URL=postgresql://waha:waha@postgres:5432/waha
+      
+      # Files
+      - WAHA_FILES_FOLDER=/app/files
+      - WHATSAPP_FILES_LIFETIME=180
+      
+      # Engine
+      - WHATSAPP_DEFAULT_ENGINE=NOWEB
+      
+      # Logging
+      - DEBUG=0
+      - WAHA_LOG_LEVEL=info
+      
+      # Dashboard
+      - WAHA_DASHBOARD_ENABLED=true
+      
+      # Swagger
+      - WAHA_SWAGGER_ENABLED=true
+      - WAHA_SWAGGER_USERNAME=admin
+      - WAHA_SWAGGER_PASSWORD=admin
+      
+      # Device
+      - WAHA_CLIENT_DEVICE_NAME=WAHA Local
+      
+      # Webhooks (optionnel)
+      # - WHATSAPP_HOOK_URL=http://host.docker.internal:8080/webhook
+      # - WHATSAPP_HOOK_EVENTS=message,message.any,state.change
+    
+    volumes:
+      - waha_files:/app/files
+    
+    depends_on:
+      - postgres
+    
+    networks:
+      - waha_network
+
+  postgres:
+    image: postgres:16-alpine
+    container_name: waha_postgres
+    restart: unless-stopped
+    environment:
+      - POSTGRES_USER=waha
+      - POSTGRES_PASSWORD=waha
+      - POSTGRES_DB=waha
+    
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    
+    ports:
+      - "5432:5432"
+    
+    networks:
+      - waha_network
+    
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U waha"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Redis (optionnel - requis pour les Apps comme ChatWoot)
+  # redis:
+  #   image: redis:7-alpine
+  #   container_name: waha_redis
+  #   restart: unless-stopped
+  #   ports:
+  #     - "6379:6379"
+  #   volumes:
+  #     - redis_data:/data
+  #   networks:
+  #     - waha_network
+
+volumes:
+  waha_files:
+    driver: local
+  postgres_data:
+    driver: local
+  # redis_data:
+  #   driver: local
+
+networks:
+  waha_network:
+    driver: bridge
