@@ -6,7 +6,13 @@
 
 WAHA (WhatsApp HTTP API) est une API REST pour WhatsApp avec support multi-sessions.
 
-**🌟 Configuration optimisée** : Render + PostgreSQL Cloudflare (Neon/Hyperdrive)
+**🌟 Configuration optimisée** : Render + PostgreSQL Neon
+
+## 🚨 DÉPLOIEMENT : LISEZ CECI D'ABORD !
+
+**👉 [START_HERE.md](./START_HERE.md) - Guide de déploiement manuel (FONCTIONNE ✅)**
+
+Le Blueprint render.yaml a des problèmes. Utilisez la **configuration manuelle** à la place.
 
 ## 🚀 Déploiement rapide sur Render
 
