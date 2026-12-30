@@ -106,7 +106,7 @@ Render va créer automatiquement :
 4. **Variables d'environnement** (cliquez sur "Advanced" → "Add Environment Variable") :
 
    ```
-   WAHA_API_PORT=3000
+   WAHA_API_PORT=10000
    WAHA_API_KEY=<votre-cle-secrete>
    WAHA_SESSION_STORE=POSTGRES
    WAHA_SESSION_STORE_URL=<URL-PostgreSQL-de-etape-2>
@@ -120,6 +120,8 @@ Render va créer automatiquement :
    WAHA_LOG_LEVEL=info
    WAHA_CLIENT_DEVICE_NAME=WAHA on Render
    ```
+
+   **⚠️ Important - Port Render** : Utilisez `WAHA_API_PORT=10000` (Render attend le port 10000 par défaut)
 
    **⚠️ Important** : Pour `WAHA_SESSION_STORE_URL`, utilisez l'URL complète de votre base PostgreSQL :
    - **Neon** : `postgresql://user:pass@ep-xxx.neon.tech/waha?sslmode=require`

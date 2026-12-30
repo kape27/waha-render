@@ -10,11 +10,11 @@ services:
     container_name: waha
     restart: unless-stopped
     ports:
-      - "3000:3000"
+      - "10000:10000"
     environment:
       # API
-      - WAHA_API_PORT=3000
-      - WAHA_API_KEY=votre-cle-api-dev
+WAHA_API_PORT=10000  # Port pour Render (10000 par défaut)
+WAHA_API_KEY=votre-cle-api-dev
       
       # Session Storage - Utilise PostgreSQL
       - WAHA_SESSION_STORE=POSTGRES

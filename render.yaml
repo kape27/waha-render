@@ -14,7 +14,7 @@ services:
     envVars:
       # API Configuration
       - key: WAHA_API_PORT
-        value: 3000
+        value: 10000
       
       - key: WAHA_API_KEY
         generateValue: true # Render génère une clé aléatoire sécurisée
@@ -26,12 +26,12 @@ services:
       - key: WHATSAPP_HOOK_EVENTS
         value: message,message.any,state.change,group.join
       
-      # Session Storage - PostgreSQL sur Cloudflare (Hyperdrive ou externe)
+      # Session Storage - PostgreSQL Neon
       - key: WAHA_SESSION_STORE
         value: POSTGRES
       
       - key: WAHA_SESSION_STORE_URL
-        value: # Votre URL PostgreSQL Cloudflare (Hyperdrive ou Neon/Supabase)
+        sync: false # À configurer manuellement dans le dashboard Render
       
       # File Storage - Utiliser local ou S3
       - key: WAHA_FILES_FOLDER
