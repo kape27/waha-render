@@ -4,17 +4,17 @@
 
 **Repository** : https://github.com/kape27/waha-render
 
-## 🎯 Déployer sur Render en 3 étapes
+## 🎯 Déployer sur Render en 2 étapes
 
-### 1️⃣ Créer PostgreSQL (Neon - Gratuit)
+### ✅ Étape 1 : PostgreSQL Neon déjà configuré !
 
-1. Allez sur [neon.tech](https://neon.tech)
-2. Créez un compte (GitHub login)
-3. **New Project** → Nom : `waha-db`
-4. **Copiez** la **Connection String** :
-   ```
-   postgresql://user:pass@ep-xxx.us-east-2.aws.neon.tech/waha?sslmode=require
-   ```
+Le projet est déjà connecté à **Neon PostgreSQL** :
+- **Projet** : `waha-db` (sparkling-math-06335951)
+- **Branche** : `production`
+- **Région** : EU Central 1 (Francfort)
+- **Console** : https://console.neon.tech/app/projects/sparkling-math-06335951
+
+La `DATABASE_URL` se trouve dans `.env.local` (non commité pour la sécurité).
 
 ### 2️⃣ Déployer sur Render
 
@@ -25,9 +25,18 @@
 1. Cliquez sur le bouton ci-dessus
 2. Connectez votre compte Render
 3. Configurez les variables :
-   - `WAHA_SESSION_STORE_URL` : Collez votre URL Neon
+   - `WAHA_SESSION_STORE_URL` : Copiez `DATABASE_URL` depuis `.env.local`
+   - `WAHA_API_KEY` : Générez une clé forte
    - Les autres valeurs sont pré-remplies
 4. Cliquez sur **Deploy**
+
+**📋 Pour obtenir DATABASE_URL** :
+```bash
+# Dans le répertoire du projet
+cat .env.local | grep DATABASE_URL=
+```
+
+Copiez la valeur complète (entre guillemets) : `postgresql://neondb_owner:...`
 
 **Option B : Blueprint manuel**
 
@@ -103,7 +112,9 @@ curl -X POST https://waha-api.onrender.com/api/sendText \
 
 ## ⚡ Bonus : Cloudflare Hyperdrive (Accélération)
 
-Pour accélérer PostgreSQL avec Cloudflare :
+**Note** : Neon est déjà très rapide (EU Central 1). Hyperdrive n'est nécessaire que pour des performances extrêmes.
+
+Si vous voulez quand même l'accélération Cloudflare :
 
 ```bash
 # Installer Wrangler CLI
@@ -125,17 +136,20 @@ Mettez à jour la variable dans Render avec l'URL Hyperdrive.
 
 | Service | Plan | Coût |
 |---------|------|------|
-| **Neon PostgreSQL** | Free | 0$ |
-| **Cloudflare Hyperdrive** | Free | 0$ |
+| **Neon PostgreSQL** | Free | **0$** ✅ |
 | **Render Web Service** | Standard | 7$/mois |
 | **Render Disk** (10GB) | Optionnel | 1$/mois |
 | **Total** | | **~8$/mois** |
 
+> 💡 **Projet Neon déjà configuré** : `waha-db` sur votre compte
+
 ## 📚 Documentation complète
 
 - **[README.md](./README.md)** - Vue d'ensemble du projet
+- **[QUICKSTART.md](./QUICKSTART.md)** - Ce guide (démarrage en 2 étapes)
+- **[NEON_SETUP.md](./NEON_SETUP.md)** - ✅ Configuration Neon déjà terminée
 - **[DEPLOYMENT.md](./DEPLOYMENT.md)** - Guide de déploiement détaillé
-- **[CLOUDFLARE_DATABASE.md](./CLOUDFLARE_DATABASE.md)** - Configuration PostgreSQL & Hyperdrive
+- **[CLOUDFLARE_DATABASE.md](./CLOUDFLARE_DATABASE.md)** - Alternative Cloudflare Hyperdrive
 - **[scripts/README.md](./scripts/README.md)** - Utilisation des scripts
 
 ## 🛠️ Développement local
